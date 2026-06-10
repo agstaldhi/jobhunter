@@ -1,0 +1,1 @@
+# JobHunter utilities package

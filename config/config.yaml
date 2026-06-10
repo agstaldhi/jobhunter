@@ -1,0 +1,284 @@
+# JobHunter CLI Configuration File
+# Silakan sesuaikan parameter pencarian dan integrasi di bawah ini.
+
+profile:
+  name: "Agusta Aldhi Saputra"
+  email: "aldhiagst@gmail.com"
+  phone: "+6285655761600"
+  location: "Kediri, Jawa Timur"
+  # CV yang digunakan sebagai acuan pencocokan & pembuatan lamaran
+  # Ubah menjadi config/cv_sma.md jika ingin mencari pekerjaan lulusan SMA
+  cv_s1_path: "config/cv_s1.md"
+  cv_sma_path: "config/cv_sma.md"
+  languages: ["Indonesian", "English"]
+
+search:
+  positions: # Daftar posisi/jabatan yang dicari
+    - "Web Developer"
+    - "Backend Developer"
+    - "Frontend Developer"
+    - "Fullstack Developer"
+    - "Data Analyst"
+    - "IT Support"
+    - "Staff Administrasi"
+    - "Network Engineer"
+    - "Network Adminstrator"
+    - "Network Support"
+    - "IT Helpdesk"
+    - "Staff IT"
+    - "Jr Network Engineer"
+    - "IT Support Junior"
+    - "Junior System Administrator"
+    - "Junior Network Engineer"
+    - "Database Administrator"
+  education_levels: # Tingkat pendidikan minimum: SMA, D3, S1, S2
+    - "SMA"
+    - "D3"
+    - "S1"
+  keywords_include: # Kata kunci tambahan untuk pencarian lowongan
+    - "python"
+    - "java"
+    - "mysql"
+    - "html"
+    - "css"
+    - "bootstrap"
+    - "php"
+    - "javascript"
+    - "typescript"
+    - "tailwind"
+    - "framework"
+    - "node.js"
+    - "react"
+    - "next.js"
+    - "laravel"
+    - "remote"
+    - "junior"
+    - "entry level"
+    - "admin"
+    - "developer"
+    - "git"
+    - "github"
+  keywords_exclude: # Kata kunci yang diabaikan (untuk menyaring posisi senior/manager)
+    - "senior"
+    - "lead"
+    - "manager"
+    - "5+ years"
+    - "principal"
+  # Pengaturan Lokasi/Cara Kerja (Work Arrangements)
+  work_arrangements:
+    indonesia:
+      allowed:
+        - "onsite"
+        - "hybrid"
+        - "remote"
+    international:
+      allowed:
+        - "remote"
+
+  # Pengaturan Tipe Hubungan/Kontrak Kerja (Employment/Contract Types)
+  employment_types:
+    indonesia:
+      allowed:
+        - "penuh waktu"
+        - "kontrak"
+        - "part time"
+        - "freelance"
+        - "outsourcing"
+        - "kasual"
+        - "internship"
+        - "permanent"
+        - "probation"
+        - "magang"
+    international:
+      allowed:
+        - "freelance"
+        - "part-time"
+        - "full-time"
+  locations_indonesia:
+    - "Kediri"
+    - "Surabaya"
+    - "Malang"
+    - "Mojokerto"
+    - "Jombang"
+    - "Madiun"
+    - "Blitar"
+    - "Batu"
+    - "Lamongan"
+    - "Gresik"
+    - "Sidoarjo"
+    - "Bojonegoro"
+    - "Pasuruan"
+    - "Probolinggo"
+    - "Tulungagung"
+    - "Trenggalek"
+    - "Ponorogo"
+    - "Pacitan"
+    - "Magetan"
+    - "Ngawi"
+    - "Lumajang"
+    - "Jember"
+    - "Banyuwangi"
+    - "Bondowoso"
+    - "Situbondo"
+    - "Jakarta"
+    - "DKI Jakarta"
+    - "Central Jakarta"
+    - "Jakarta Selatan"
+    - "Jakarta Pusat"
+    - "Jakarta Timur"
+    - "Jakarta Barat"
+    - "Jakarta Utara"
+    - "Bandung"
+    - "Semarang"
+    - "Solo"
+    - "Jawa Timur"
+    - "Jawa Barat"
+    - "Jawa Tengah"
+    - "Yogyakarta"
+    - "Banten"
+    - "Bekasi"
+    - "Bogor"
+    - "Tangerang"
+    - "Cilegon"
+    - "Serang"
+    - "Remote"
+    - "Indonesia"
+  min_match_score: 0.5 # Batas minimum skor kecocokan CV vs Job Description (0.0 s.d 1.0)
+
+sources:
+  platforms: # Platform pencarian lowongan kerja
+    glints: true
+    linkedin: true
+    kalibrr: true
+    jobstreet: true
+    indeed: true
+    karir_com: true
+    jobs_id: true
+    loker_id: true
+    remote_ok: true # lowongan internasional remote
+    we_work_remotely: true # lowongan internasional remote
+    fiverr: true # Freelance platform (dinonaktifkan secara default)
+    upwork: true
+    eternaindonesia: true
+    remote: true
+  career_pages: # Career page langsung perusahaan
+    tokopedia: true
+    shopee: true
+    gojek: true
+    traveloka: true
+    bukalapak: true
+    blibli: true
+    grab: true
+    ovo: true
+    dana: true
+    tiket_com: true
+    bca: true # Perbankan Indonesia
+    bank_mandiri: true
+    bank_bri: true
+    bank_bni: true
+    google: true # Internasional (remote only)
+    meta: true
+    youtube: true
+    microsoft: true
+  osint:
+    google_dork: true # Menggunakan teknik Google Dorking
+    telegram_groups: true # Scraping lowongan di grup Telegram
+    github_jobs: true # Mencari info loker di Github Repositories
+    twitter_x: true # Optional
+
+source_settings:
+  career_pages:
+    max_results_per_company: 20
+    # URL dapat dioverride/ditambah tanpa mengubah kode scraper.
+    companies:
+      tokopedia:
+        name: "Tokopedia"
+        urls:
+          - "https://www.tokopedia.com/careers/jobs"
+          - "https://www.tokopedia.com/careers"
+      shopee:
+        name: "Shopee"
+        urls:
+          - "https://careers.shopee.co.id/jobs"
+          - "https://careers.shopee.co.id"
+      grab:
+        name: "Grab"
+        urls:
+          - "https://www.grab.com/id/careers"
+          - "https://grab.careers/jobs"
+      gojek:
+        name: "Gojek"
+        urls:
+          - "https://www.gojek.com/careers"
+          - "https://www.gojek.io/careers"
+      bca:
+        name: "Bank BCA"
+        urls:
+          - "https://karir.bca.co.id/karir"
+      bank_mandiri:
+        name: "Bank Mandiri"
+        urls:
+          - "https://career.bankmandiri.co.id"
+          - "https://www.bankmandiri.co.id/karir"
+      google:
+        name: "Google"
+        urls:
+          - "https://www.google.com/about/careers/applications/jobs/results"
+      meta:
+        name: "Meta"
+        urls:
+          - "https://www.metacareers.com/jobs"
+  osint:
+    google_dork:
+      max_positions: 6
+      max_results_per_query: 5
+      queries:
+        - 'site:*.co.id/careers "{position}" apply'
+        - 'site:*.com/karir "{position}" lamar'
+        - 'inurl:career "{position}" Indonesia hiring'
+        - '"lowongan {position}" "kirim cv"'
+        - '"{position}" "remote" "work from anywhere"'
+    telegram_groups:
+      max_posts_per_group: 20
+      groups:
+        - "lokerid"
+        - "lowongankerjaID"
+        - "lokerprogrammer"
+    github_jobs:
+      max_positions: 6
+      max_results_per_query: 5
+
+llm:
+  provider: "ollama"
+  base_url: "http://localhost:11434"
+  model_fast: "qwen2.5:3b" # Untuk penyaringan cepat & scoring
+  model_quality: "qwen2.5:7b" # Untuk pembuatan cover letter & tailoring CV
+  temperature: 0.7
+  timeout: 120
+
+google_sheets:
+  credentials_path: "config/google-credentials.json"
+  # SPREADSHEET ID ANDA
+  # Salin ID dari URL Google Sheets Anda: https://docs.google.com/spreadsheets/d/[ID_DI_SINI]/edit
+  # Pastikan spreadsheet ini di-share ke email service account:
+  # jobhunter-bot@jobhunter-498907.iam.gserviceaccount.com (sebagai Editor)
+  spreadsheet_id: "1G0dwdszaNUoTbOmTy7jv3pZ_XIm6Up2DVb75laIZtPs"
+  sheet_jobs: "Lowongan"
+  sheet_documents: "Dokumen"
+  sheet_stats: "Statistik"
+
+output:
+  cover_letters_dir: "output/cover_letters"
+  tailored_cvs_dir: "output/tailored_cvs"
+  format: "pdf" # pdf, docx, atau md
+  language_auto: true # Sesuaikan bahasa cover letter secara otomatis dengan bahasa loker
+
+deduplication:
+  enabled: true
+  hash_fields: ["company", "position", "link"] # Field pendeteksi duplikasi
+  cache_file: "data/seen_jobs.json"
+
+logging:
+  level: "INFO"
+  log_file: "logs/jobhunter.log"
+  max_file_size_mb: 10

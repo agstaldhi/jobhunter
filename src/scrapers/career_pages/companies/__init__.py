@@ -1,0 +1,41 @@
+from src.scrapers.career_pages.companies.specialized_scrapers import (
+    TokopediaCareerScraper,
+    ShopeeCareerScraper,
+    GojekCareerScraper,
+    TravelokaCareerScraper,
+    BukalapakCareerScraper,
+    BlibliCareerScraper,
+    GrabCareerScraper,
+    OvoCareerScraper,
+    DanaCareerScraper,
+    TiketComCareerScraper,
+    BcaCareerScraper,
+    BankMandiriCareerScraper,
+    BankBriCareerScraper,
+    BankBniCareerScraper,
+    GoogleCareerScraper,
+    MetaCareerScraper,
+    YouTubeCareerScraper,
+    MicrosoftCareerScraper
+)
+
+COMPANY_SCRAPER_MAP = {
+    "tokopedia": TokopediaCareerScraper,
+    "shopee": ShopeeCareerScraper,
+    "gojek": GojekCareerScraper,
+    "traveloka": TravelokaCareerScraper,
+    "bukalapak": BukalapakCareerScraper,
+    "blibli": BlibliCareerScraper,
+    "grab": GrabCareerScraper,
+    "ovo": OvoCareerScraper,
+    "dana": DanaCareerScraper,
+    "tiket_com": TiketComCareerScraper,
+    "bca": BcaCareerScraper,
+    "bank_mandiri": BankMandiriCareerScraper,
+    "bank_bri": BankBriCareerScraper,
+    "bank_bni": BankBniCareerScraper,
+    "google": GoogleCareerScraper,
+    "meta": MetaCareerScraper,
+    "youtube": YouTubeCareerScraper,
+    "microsoft": MicrosoftCareerScraper
+}
