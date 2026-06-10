@@ -18,6 +18,7 @@ class SheetsClient:
         self.existing_job_ids = set()
         self.existing_links = set()
         self.existing_comp_pos = set()
+        self.append_count = 0
         self._connect()
         self.load_existing_jobs()
 
@@ -142,7 +143,11 @@ class SheetsClient:
         try:
             self.last_append_skipped_duplicate = False
             with self._append_lock():
-                self.load_existing_jobs()
+                if self.append_count >= 50 or not self.existing_job_ids:
+                    logger.info("Reloading existing jobs cache from Sheets (threshold reached or cache empty)...")
+                    self.load_existing_jobs()
+                    self.append_count = 0
+                
                 if self.is_duplicate(job):
                     self.last_append_skipped_duplicate = True
                     logger.info(f"Skipped duplicate job during locked append: '{job.position}' at '{job.company}'.")
@@ -191,6 +196,7 @@ class SheetsClient:
                 self.existing_job_ids.add(job.job_id)
                 self.existing_links.add(job.link.strip().lower())
                 self.existing_comp_pos.add(f"{job.company.strip().lower()}|{job.position.strip().lower()}")
+                self.append_count += 1
             return True
         except Exception as e:
             logger.error(f"Failed to append job to Google Sheets: {e}")

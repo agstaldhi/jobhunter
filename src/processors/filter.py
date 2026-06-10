@@ -1,3 +1,4 @@
+import re
 from typing import List
 from src.scrapers.base import JobListing
 from src.processors.deduplicator import Deduplicator
@@ -105,9 +106,18 @@ class FilterEngine:
         """
         source = job.source_platform.lower()
         work_type = job.work_type.lower().strip()
+        loc_lower = job.location.lower()
         
-        # Determine if it's an international platform
-        is_international = source in ['remote_ok', 'remote ok', 'we_work_remotely', 'we work remotely', 'remote.com', 'upwork', 'fiverr'] or 'remote' in job.location.lower()
+        # Enforce location boundary: only allow Indonesia (onsite/hybrid/remote) and International (remote only)
+        is_remote = "remote" in loc_lower or "wfa" in loc_lower or "anywhere" in loc_lower
+        is_indonesia = "indonesia" in loc_lower or any(loc.lower() in loc_lower for loc in self.config.get('search', {}).get('locations_indonesia', []))
+        
+        if not is_remote and not is_indonesia and job.location.strip() not in ["", "Unknown", "Not specified"]:
+            logger.info(f"Filter: Job '{job.position}' at '{job.company}' skipped. International onsite/hybrid location '{job.location}' is not allowed.")
+            return False
+            
+        # Determine if it's an international platform or international remote vacancy
+        is_international = source in ['remote_ok', 'remote ok', 'we_work_remotely', 'we work remotely', 'remote.com', 'upwork', 'fiverr'] or (not is_indonesia and is_remote)
         
         if is_international:
             allowed_arrangements = self.allowed_arrangements_int
@@ -150,14 +160,14 @@ class FilterEngine:
         # 2. Match Employment Type (contract terms in description or title)
         search_text = f"{job.position} {job.job_description}".lower()
         employment_term_map = {
-            "penuh waktu": ["penuh waktu", "full-time", "full time", "fulltime", "permanent", "tetap"],
-            "kontrak": ["kontrak", "contract", "probation", "percobaan"],
+            "penuh waktu": ["penuh waktu", "full-time", "full time", "fulltime", "permanent", "tetap", "pns", "cpns", "asn", "pegawai negeri", "pegawai tetap"],
+            "kontrak": ["kontrak", "contract", "probation", "percobaan", "pppk", "non-pns", "non pns", "honorer", "pegawai kontrak"],
             "part time": ["part time", "part-time", "paruh waktu"],
             "freelance": ["freelance", "pekerja lepas", "harian", "casual", "kasual"],
             "internship": ["internship", "intern", "magang", "praktik", "apprentice"],
             "outsourcing": ["outsourcing", "alih daya"],
             "kasual": ["kasual", "casual"],
-            "permanent": ["permanent", "tetap", "penuh waktu", "full-time"],
+            "permanent": ["permanent", "tetap", "penuh waktu", "full-time", "pns", "pegawai tetap"],
             "probation": ["probation", "percobaan"],
             "magang": ["magang", "internship", "intern"]
         }
@@ -188,10 +198,21 @@ class FilterEngine:
             
         return True
 
+    def _is_bumn_or_pns(self, job: JobListing) -> bool:
+        """Determines if a job listing is related to Indonesian BUMN, PNS/CPNS/PPPK, or Instagram."""
+        text = f"{job.company} {job.position} {job.source_platform} {job.job_description}".lower()
+        bumn_pns_keywords = [
+            "bumn", "cpns", "pns", "pppk", "asn", "pegawai negeri", "kementerian", 
+            "dinas", "pemprov", "pemkot", "pemkab", "badan usaha milik negara", 
+            "aparat sipil negara", "fhci", "sscasn", "bkn", "instagram", "loker instagram"
+        ]
+        return any(kw in text for kw in bumn_pns_keywords)
+
     def _match_keywords(self, job: JobListing) -> bool:
         """
         Checks if the job matches keyword inclusion/exclusion rules.
         Must NOT contain any exclude keywords, and MUST contain at least one include keyword (if specified).
+        BUMN, PNS, and Instagram postings bypass inclusion rules.
         """
         title = job.position.lower()
         desc = job.job_description.lower()
@@ -202,6 +223,11 @@ class FilterEngine:
                 logger.debug(f"Filter: Job skipped. Excluded keyword '{kw}' found in title or description.")
                 return False
                 
+        # BUMN, PNS, or Instagram jobs bypass the inclusion keyword requirements to ensure capture of diverse roles.
+        if self._is_bumn_or_pns(job):
+            logger.debug(f"Filter: Bypassing keywords_include check for BUMN/PNS/Instagram job: {job.position}")
+            return True
+
         # 2. Check include keywords (If include list is not empty, at least one must match)
         if self.keywords_include:
             # Check if the title matches one of the target search positions.
@@ -224,6 +250,45 @@ class FilterEngine:
                 
         return True
 
+    def _match_hiring_signals(self, job: JobListing) -> bool:
+        """Checks if the job description or title contains at least one hiring signal keyword."""
+        text = f"{job.position} {job.job_description}".lower()
+        hiring_signals = [
+            "lowongan", "lamar", "rekrutmen", "kualifikasi", "persyaratan", "gaji", "kirim cv", 
+            "deskripsi pekerjaan", "pendaftaran", "penerimaan", "hiring", "apply", "job opening", 
+            "requirements", "salary", "responsibilities", "qualifications", "vacancy", "career"
+        ]
+        if not any(s in text for s in hiring_signals):
+            logger.info(f"Filter: Job '{job.position}' at '{job.company}' skipped. No hiring signals found.")
+            return False
+        return True
+
+    def _is_suspicious_company(self, job: JobListing) -> bool:
+        """Checks if the company name in OSINT sources is suspicious/invalid."""
+        # Only apply to OSINT sources
+        source = job.source_platform.lower()
+        if "osint" not in source:
+            return False
+            
+        company = job.company.strip().lower()
+        
+        # Blacklist patterns matching emails, large digits, generic placeholders, etc.
+        patterns = [
+            r"@gmail\.com", 
+            r"@yahoo", 
+            r"\d{5,}", 
+            r"^unknown", 
+            r"^test$",
+            r"^vietnam$",
+            r"^vagas$",
+            r"^cnpm$",
+            r"^tnsdc"
+        ]
+        if any(re.search(p, company) for p in patterns) or len(company) < 3:
+            logger.info(f"Filter: Job '{job.position}' at '{job.company}' skipped due to suspicious company name.")
+            return True
+        return False
+
     def process(self, raw_jobs: List[JobListing]) -> List[JobListing]:
         """Runs the complete filtering pipeline on raw job listings."""
         filtered_jobs = []
@@ -231,6 +296,10 @@ class FilterEngine:
         for job in raw_jobs:
             # Step 1: Deduplication
             if self.deduplicator.is_duplicate(job):
+                continue
+                
+            # Step 1.5: Suspicious Company Check (OSINT only)
+            if self._is_suspicious_company(job):
                 continue
                 
             # Step 2: Work Type Filtering
@@ -244,6 +313,10 @@ class FilterEngine:
                 
             # Step 4: Keyword Filtering (Include / Exclude)
             if not self._match_keywords(job):
+                continue
+                
+            # Step 5: Hiring Signals Filtering
+            if not self._match_hiring_signals(job):
                 continue
                 
             # Job passed all filters!

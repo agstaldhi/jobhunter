@@ -30,7 +30,7 @@ class IndeedScraper(BaseScraper):
                 logger.info(f"Indeed: Navigating to search URL: {url}")
                 
                 try:
-                    await page.goto(url, wait_until="networkidle", timeout=60000)
+                    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
                     
                     # Wait for job cards to render
                     try:

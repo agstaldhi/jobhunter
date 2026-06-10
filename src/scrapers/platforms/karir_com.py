@@ -57,7 +57,7 @@ class KarirComScraper(BaseScraper):
                 logger.info(f"Karir.com: Navigating to: {url}")
 
                 try:
-                    await page.goto(url, wait_until="networkidle", timeout=60000)
+                    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
 
                     # Try to wait for any known job-card selector
                     card_selector_found = None

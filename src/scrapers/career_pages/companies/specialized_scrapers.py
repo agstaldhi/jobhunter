@@ -33,9 +33,9 @@ class SelectorCompanyScraper(BaseCompanyScraper):
             logger.info(f"Career Pages [{company_name}]: Navigating to {url}")
             try:
                 try:
-                    await page.goto(url, wait_until="networkidle", timeout=30000)
-                except Exception:
                     await page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                except Exception:
+                    await page.goto(url, wait_until="load", timeout=20000)
                 
                 # Wait for target selectors to render
                 if self.wait_selector and self.wait_selector != "body":

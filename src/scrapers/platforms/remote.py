@@ -28,7 +28,7 @@ class RemoteScraper(BaseScraper):
                 logger.info(f"Remote.com: Navigating to search URL: {url}")
                 
                 try:
-                    await page.goto(url, wait_until="networkidle", timeout=60000)
+                    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
                     await page.wait_for_timeout(2000) # Give it extra time to render lists
                     
                     # Wait for job links to render on the page
@@ -107,16 +107,17 @@ class RemoteScraper(BaseScraper):
                                 continue
 
                             # Fetch job details in a new page/tab or navigate
-                            logger.info(f"Remote.com: Loading details page for '{position}' at '{company}'...")
+                            logger.info(f"Remote.com: Loading details page for '{position}' at '{company}' in a new tab...")
                             await self.rate_limiter.delay()
                             
                             job_description = ""
+                            detail_page = await context.new_page()
                             try:
-                                # Reuse page to load details
-                                await page.goto(link, wait_until="networkidle", timeout=30000)
-                                await page.wait_for_timeout(1500)
+                                # Open details in a new page/tab to keep search page loaded
+                                await detail_page.goto(link, wait_until="domcontentloaded", timeout=30000)
+                                await detail_page.wait_for_timeout(1500)
                                 
-                                detail_html = await page.content()
+                                detail_html = await detail_page.content()
                                 detail_soup = BeautifulSoup(detail_html, "html.parser")
                                 
                                 # Gather job description from sections or main elements
@@ -134,6 +135,8 @@ class RemoteScraper(BaseScraper):
                                         
                             except Exception as detail_err:
                                 logger.warning(f"Remote.com: Failed to parse details page: {detail_err}")
+                            finally:
+                                await detail_page.close()
                                 
                             if not job_description:
                                 job_description = f"Position: {position}\nCompany: {company}\nLocation: {location}\nFull details at: {link}"
@@ -158,17 +161,8 @@ class RemoteScraper(BaseScraper):
                             )
                             listings.append(job)
                             
-                            # Navigate back to search URL
-                            await page.goto(url, wait_until="networkidle", timeout=60000)
-                            await page.wait_for_timeout(1000)
-                            
                         except Exception as card_err:
                             logger.error(f"Remote.com: Error parsing card: {card_err}")
-                            # Try to make sure we're back at search URL
-                            try:
-                                await page.goto(url, wait_until="networkidle", timeout=30000)
-                            except Exception:
-                                pass
                             continue
                             
                 except Exception as e:

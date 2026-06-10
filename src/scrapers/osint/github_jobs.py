@@ -29,7 +29,7 @@ class GithubJobsScraper(BaseScraper):
         listings: List[JobListing] = []
         async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers=self.HEADERS) as client:
             for position in keywords[: self.max_positions]:
-                query = f'"{position}" (hiring OR "job opening" OR loker OR lowongan) in:title,body'
+                query = f'"{position}" in:title type:issue state:open (hiring OR "job opening" OR loker OR lowongan)'
                 url = self.SEARCH_URL.format(query=quote_plus(query), per_page=self.max_results_per_query)
                 logger.info(f"GitHub Jobs OSINT: searching issues for {position}")
                 try:
@@ -43,14 +43,69 @@ class GithubJobsScraper(BaseScraper):
                 await self.rate_limiter.delay()
         return self._dedupe(listings)
 
+    def _is_real_job_issue(self, title: str, body: str, repo_path: str) -> bool:
+        lowered_title = title.lower()
+        lowered_body = body.lower()
+        lowered_repo_path = repo_path.lower()
+
+        # 1. Exclude repositories/issues that are Portuguese or foreign language vagas if the user doesn't want them.
+        if "vagas" in lowered_repo_path or "vaga" in lowered_repo_path:
+            logger.info(f"GitHub Jobs: Filtered out Portuguese/Vagas repository: {repo_path}")
+            return False
+
+        # 2. Repository validation: path (owner/repo) must contain job-related keywords to be considered a job board or recruitment repo.
+        job_repo_keywords = [
+            "job", "career", "hiring", "lowongan", "loker", "vacancy", "recruitment", "rekrutmen", "kerja"
+        ]
+        is_job_repo = any(kw in lowered_repo_path for kw in job_repo_keywords)
+        if not is_job_repo:
+            logger.debug(f"GitHub Jobs: Filtered out non-job repository: {repo_path}")
+            return False
+
+        # 3. Exclude issues containing developer task/academic/boilerplate keywords in title
+        exclude_title_keywords = [
+            "modify", "fix", "bug", "issue", "error", "feat", "feature", "task", "homework", 
+            "tugas", "assignment", "pr ", "pull request", "refactor", "instruction", "merge", 
+            "setup", "install", "deploy", "build", "ci/cd", "workflow", "docs", "readme.md",
+            "tugas kuliah", "pr:", "wip:", "chore:", "docs:", "refactor:", "fix:",
+            "hiring test", "submission", "solution", "challenge", "quiz", "solved", "completed",
+            "review my", "hiring-test"
+        ]
+        if any(kw in lowered_title for kw in exclude_title_keywords):
+            logger.info(f"GitHub Jobs: Filtered out developmental issue title: '{title}' in repo {repo_path}")
+            return False
+
+        # 4. Enforce body length (real job postings always have detailed description)
+        if len(body) < 200:
+            logger.info(f"GitHub Jobs: Filtered out due to short description ({len(body)} chars): '{title}' in repo {repo_path}")
+            return False
+
+        # 5. Job markers check (require at least 2 distinct job indicators in the body)
+        job_markers = [
+            "apply", "lamar", "kirim cv", "send cv", "resume", "email",
+            "salary", "gaji", "requirement", "qualification", "responsibilit",
+            "kualifikasi", "tanggung jawab", "we are hiring", "hiring",
+            "lowongan", "loker", "vacancy", "career", "job description"
+        ]
+        match_count = sum(1 for marker in job_markers if marker in lowered_body)
+        if match_count < 2:
+            logger.info(f"GitHub Jobs: Filtered out due to insufficient job markers ({match_count}/2) in body: '{title}' in repo {repo_path}")
+            return False
+
+        return True
+
     def _parse_items(self, items: list, position: str) -> List[JobListing]:
         jobs = []
         for item in items:
             title = item.get("title") or position
             body = item.get("body") or ""
             repo_url = item.get("repository_url", "")
-            repo_name = repo_url.rsplit("/", 1)[-1] if repo_url else "GitHub"
+            repo_path = repo_url.split("/repos/")[-1] if "/repos/" in repo_url else (repo_url.rsplit("/", 1)[-1] if repo_url else "GitHub")
+            repo_name = repo_path.rsplit("/", 1)[-1]
             
+            if not self._is_real_job_issue(title, body, repo_path):
+                continue
+                
             inferred_company = self._infer_company(title, body, repo_name)
             inferred_position = self._infer_position(title, body, position)
             

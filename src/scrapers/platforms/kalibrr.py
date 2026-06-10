@@ -42,7 +42,7 @@ class KalibrrScraper(BaseScraper):
                     logger.info(f"Kalibrr: Navigating to search URL: {url}")
                     
                     try:
-                        await page.goto(url, wait_until="networkidle", timeout=60000)
+                        await page.goto(url, wait_until="domcontentloaded", timeout=60000)
                         
                         # Wait for the schema itemprop="name" title link to appear
                         await page.wait_for_selector('a[itemprop="name"]', timeout=15000)

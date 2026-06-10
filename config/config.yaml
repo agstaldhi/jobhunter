@@ -31,6 +31,11 @@ search:
     - "Junior System Administrator"
     - "Junior Network Engineer"
     - "Database Administrator"
+    - "BUMN"
+    - "CPNS"
+    - "PNS"
+    - "PPPK"
+    - "ASN"
   education_levels: # Tingkat pendidikan minimum: SMA, D3, S1, S2
     - "SMA"
     - "D3"
@@ -94,6 +99,7 @@ search:
         - "freelance"
         - "part-time"
         - "full-time"
+        - "remote"
   locations_indonesia:
     - "Kediri"
     - "Surabaya"
@@ -143,7 +149,7 @@ search:
     - "Serang"
     - "Remote"
     - "Indonesia"
-  min_match_score: 0.5 # Batas minimum skor kecocokan CV vs Job Description (0.0 s.d 1.0)
+  min_match_score: 0.6 # Batas minimum skor kecocokan CV vs Job Description (0.0 s.d 1.0)
 
 sources:
   platforms: # Platform pencarian lowongan kerja
@@ -178,7 +184,6 @@ sources:
     bank_bni: true
     google: true # Internasional (remote only)
     meta: true
-    youtube: true
     microsoft: true
   osint:
     google_dork: true # Menggunakan teknik Google Dorking
@@ -238,6 +243,23 @@ source_settings:
         - 'inurl:career "{position}" Indonesia hiring'
         - '"lowongan {position}" "kirim cv"'
         - '"{position}" "remote" "work from anywhere"'
+        - 'site:*.bumn.go.id "{position}"'
+        - 'site:*.go.id "{position}"'
+        - 'site:*.go.id/karir "{position}"'
+        - 'site:*.go.id "rekrutmen" "{position}"'
+        - '"{position}" site:rekrutmenbersama.fhcibumn.id'
+        - '"{position}" site:sscasn.bkn.go.id'
+        - 'site:instagram.com "lowongan" "{position}"'
+        # Global queries (no {position})
+        - 'site:*.bumn.go.id/karir "lowongan" OR "rekrutmen"'
+        - 'site:*.go.id/karir "lowongan" OR "rekrutmen"'
+        - 'site:rekrutmenbersama.fhcibumn.id "lowongan" OR "rekrutmen"'
+        - 'site:sscasn.bkn.go.id "lowongan" OR "pendaftaran"'
+        - 'site:*.go.id "penerimaan CPNS" terbaru'
+        - 'site:*.go.id "rekrutmen PPPK" terbaru'
+        - 'site:instagram.com "lowongan kerja BUMN" terbaru'
+        - 'site:instagram.com "lowongan kerja CPNS" terbaru'
+        - 'site:instagram.com/p/ "lowongan kerja" "hiring" indonesia'
     telegram_groups:
       max_posts_per_group: 20
       groups:

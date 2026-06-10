@@ -280,6 +280,11 @@ async def hunt(source, type, interval):
                         logger.info(f"  ✕ Skip: Keywords did not match rules for '{job.position}' at '{job.company}'")
                         continue
                         
+                    # 4.5. Filter: Hiring Signals Pre-screening
+                    if not filter_engine._match_hiring_signals(job):
+                        console.print("[yellow]  ✕ Skip: Tidak ada indikasi lowongan kerja nyata (No hiring signals).[/yellow]")
+                        continue
+                        
                     filtered_jobs_count += 1
                     console.print("[green]  ✔ Lolos Filter! Mengevaluasi kecocokan dengan AI (Ollama)...[/green]")
                     logger.info(f"  ✔ Lolos Filter. Starting Ollama AI match scoring for '{job.position}' at '{job.company}'")

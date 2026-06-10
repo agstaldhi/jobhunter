@@ -29,7 +29,7 @@ class FiverrScraper(BaseScraper):
                 logger.info(f"Fiverr: Navigating to search URL: {url}")
                 
                 try:
-                    await page.goto(url, wait_until="networkidle", timeout=60000)
+                    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
                     await page.wait_for_timeout(2000)
                     
                     # Wait for gig cards to render

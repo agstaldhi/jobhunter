@@ -145,10 +145,10 @@ class GenericCareerPageScraper(BaseScraper):
     ) -> List[JobListing]:
         logger.info(f"Career Pages: Navigating page to {url}")
         try:
-            await page.goto(url, wait_until="networkidle", timeout=30000)
+            await page.goto(url, wait_until="domcontentloaded", timeout=30000)
         except Exception:
             try:
-                await page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                await page.goto(url, wait_until="load", timeout=20000)
             except Exception as e:
                 logger.warning(f"Career Pages: Timeout navigating to {url}: {e}")
                 

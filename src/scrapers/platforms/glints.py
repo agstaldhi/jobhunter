@@ -33,7 +33,7 @@ class GlintsScraper(BaseScraper):
                 logger.info(f"Glints: Navigating to: {url}")
                 
                 try:
-                    await page.goto(url, wait_until="networkidle", timeout=60000)
+                    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
                     
                     # Wait for job card elements to render. 
                     # Glints uses containers matching href="/opportunities/jobs/..."
