@@ -159,3 +159,7 @@ data/seen_jobs.json
 logs/*.log
 logs/
 data/
+
+# Documentation / specs
+DESIGN.md
+PRD.md
